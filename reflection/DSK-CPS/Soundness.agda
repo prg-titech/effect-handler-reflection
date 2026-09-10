@@ -2,16 +2,14 @@ module DSK-CPS.Soundness where
 
 open import Data.Nat using (ℕ; zero; suc; _+_)
 open import Relation.Binary.PropositionalEquality
--- open ≡-Reasoning
 
 import DSK 
 import CPS 
 open import DSK-CPS
 open import CPS-DSK
 open import Extensionality
--- open CPS.Reasoning
 
--- substitution lemmas
+-- substitution lemmas for value assignments
 interleaved mutual
   -- P[V/x] = P', J[V†/x] = J', M[V†/x] = M' implies  (P : J : M)[V†/x] = P' : J' : M'
   cps-subst : {var : Set}
@@ -71,7 +69,8 @@ cps-subst2 (DSK.sSubst2 s1 s2) = CPS.sSubst2
           (λ k → cps-subst (s1 k) CPS.sJVar CPS.sMVar) 
           (cps-subst s2 CPS.sJVar CPS.sMVar)
 
--- (P : j₀ : m₀)[J/j, M/m] = P : j₀[J/j] : m₀[J/j, M/m]
+-- substitution lemmas for continuation assignments
+--- (P : j₀ : m₀)[J/j, M/m] = P : j₀[J/j] : m₀[J/j, M/m]
 cps-JMsubst-general : {var : Set}
         → {μ ν : CPS.Mode}
         → (p   : DSK.comp[ var ])
@@ -82,7 +81,7 @@ cps-JMsubst-general : {var : Set}
         → CPS.JMSubst (cpskP p j₀ m₀) j m
         ≡ cpskP p (CPS.JSubstJ j₀ j) (CPS.JMSubstM m₀ j m)
 
--- In particular, (P : j : m)[J/j, M/m] = P : J : M
+--- In particular, (P : j : m)[J/j, M/m] = P : J : M
 cps-JMsubst : {var : Set}
             → {μ : CPS.Mode}
             → (p : DSK.comp[ var ])
@@ -557,10 +556,7 @@ interleaved mutual
                    (CPS.KFun (λ v₁ → cpskP (Qret v₁) CPS.JVar CPS.MVar))
                    (CPS.HFun (λ v₁ r → cpskP (Qop v₁ r) CPS.JVar CPS.MVar)) CPS.MVar))
 
-    cps-subst2-opD  : DSK.Subst2 
-                         Qop 
-                         v res₁
-                         Qop' 
+    cps-subst2-opD  : DSK.Subst2 Qop v res₁ Qop' 
                     → CPS.VSubst2 
                          (λ v₁ r → cpskP (Qop v₁ r) CPS.JVar CPS.MVar) 
                          (cpskV v) res₂
@@ -611,11 +607,7 @@ interleaved mutual
               ∎)
               where open ≡-Reasoning
 
-    cps-subst2-opS  : DSK.Subst2 
-                        Qop 
-                        v 
-                        res₁
-                        Qop' 
+    cps-subst2-opS  : DSK.Subst2 Qop v res₁ Qop' 
                     → CPS.VSubst2 
                         (λ v₁ r → cpskP (Qop v₁ r) CPS.JVar CPS.MVar) 
                         (cpskV v)

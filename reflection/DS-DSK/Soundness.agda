@@ -12,6 +12,8 @@ open import DS-DSK
 open import DSK-DS
 open import Extensionality
 
+
+-- (F[M])▷ = F▷▷[M▷]
 kn-plug : {var : Set}
         → (f : DS.PCtx[ var ])
         → (m : DS.term[ var ])
@@ -21,6 +23,7 @@ kn-plug : {var : Set}
 kn-plug DS.FHole m = refl
 kn-plug (DS.FLet f n) m = kn-plug f (DS.NonVal (DS.Let m n))
 
+-- Values are never reduced to nonvalues
 val-not-nonval  : {var : Set} 
                 → {v : DS.value[ var ]} 
                 → {p : DS.nonvalue[ var ]}
@@ -29,18 +32,22 @@ val-not-nonval  : {var : Set}
 val-not-nonval (DS.RTrans m₁ (DS.Val v) m₃ r r₁) = val-not-nonval r₁
 val-not-nonval (DS.RTrans m₁ (DS.NonVal p) m₃ r r₁) = val-not-nonval r
 
+-- substitution lemmas
 interleaved mutual
+  -- M[V/x] = M' implies (M▷)[V▶/x] = M'▷
   kn-subst   : {var : Set}
               → {m   : var → DS.term[ var ]}
               → {m'  : DS.term[ var ]}
               → {v   : DS.value[ var ]}
               → (sub : DS.Subst m v m')
               → DSK.Subst (λ x → kn (m x)) (knV v) (kn m')
+  -- V[W/x] = V' implies (V▶)[W▶/x] = V'▶
   kn-substV  : {var  : Set}
               → {v    : var → DS.value[ var ]}
               → {v' w : DS.value[ var ]}
               → (sub  : DS.SubstV v w v')
               → DSK.SubstV (λ x → knV (v x)) (knV w) (knV v')
+  -- P[V/x] = P' implies (P▷)[V▶/x] = P'▷
   kn-substNV : {var : Set}
               → {p   : var → DS.nonvalue[ var ]}
               → {p'  : DS.nonvalue[ var ]}
@@ -100,18 +107,22 @@ subst-constP (DSK.Handle d p Qret Qop) w = DSK.sHandle (subst-constP p w) (λ x 
 subst-constP (DSK.Op v) w = DSK.sOp (subst-constV v w)
 
 interleaved mutual
+  -- M →* M' implies M▷ →* M'▷
   correctM    : {var : Set}
               → {m n : DS.term[ var ]}
               → DS.Reduce m n
               → DSK.Reduce (kn m) (kn n)
+  -- V →v* V' implies V▶ →v* V'▶
   correctV    : {var : Set}
               → {v w : DS.value[ var ]}
               → DS.ReduceV v w
               → DSK.ReduceV (knV v) (knV w)
+  -- V →* W implies V▶ →v* W▶ 
   correctVal  : {var : Set}
               → {v w : DS.value[ var ]}
               → DS.Reduce (DS.Val v) (DS.Val w)
               → DSK.ReduceV (knV v) (knV w)
+  -- P →* M implies P▷ →* M▷
   correctNV : {var : Set}
             → {p : DS.nonvalue[ var ]}
             → {m : DS.term[ var ]}

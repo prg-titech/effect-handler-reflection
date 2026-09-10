@@ -9,7 +9,7 @@ dskDepth : CPS.Depth → DSK.Depth
 dskDepth CPS.deep = DSK.deep
 dskDepth CPS.shallow = DSK.shallow
 
--- DSK translation
+-- DSKernel translation ◇
 interleaved mutual
   dskV : {var : Set} → CPS.value[ var ] → DSK.value[ var ]
   dskP : {var : Set} → CPS.term[ var ] → DSK.comp[ var ]
@@ -19,7 +19,7 @@ interleaved mutual
   dskH : {var : Set} → CPS.handler[ var ] → (var → var → DSK.comp[ var ])
   dskHret : {var : Set} → CPS.frame[ var ] → (var → DSK.comp[ var ])
 
-  -- value 
+  -- Value translation ♮
   --- x♮ = x 
   dskV (CPS.Var x) = DSK.Var x
   --- n♮ = n 
@@ -27,7 +27,7 @@ interleaved mutual
   --- (λx. λj. λm. P)♮ = λx. P♯
   dskV (CPS.Fun p) = DSK.Fun (λ x → dskP (p x))
 
-  -- term 
+  -- Term translation ♯
   --- (J V M)♯ = M♯♯[ J♭♭[ return V♮ ] ]
   dskP (CPS.Send j v m) = DSK.plugM (dskM m) (DSK.plug (dskJ j) (DSK.Return (dskV v)))
   --- (J (V + W) M)♯ = M♯♯[ J♭♭[ V♮ + W♮ ] ] 
@@ -37,15 +37,17 @@ interleaved mutual
   --- (M @ V J)♯ = M♯♯[ J♭♭[ op V♮ ] ]
   dskP (CPS.Op m v j) = DSK.plugM (dskM m) (DSK.plug (dskJ j) (DSK.Op (dskV v)))
 
-  -- cont. frame 
-  --- (λx. λj. λm. P)♭ = (let x = [] in P#)
+  -- Continuation frame translation ♭ 
+  --- (λx. λj. λm. P)♭ = (let x = [] in P♯)
   dskK (CPS.KFun p) = DSK.FLet DSK.FHole (λ x → dskP (p x))
 
-  -- handler 
-  --- (λv. λr. λj. λm. P)‡ = v, r → P#
+  -- Handler translation ‡ 
+  --- (λv. λr. λj. λm. P)‡ = v, r → P♯
   dskH (CPS.HFun h) = λ v r → dskP (h v r)
+  --- (̌λv. λj. λm. P)‡ = v → P♯
+  dskHret (CPS.KFun p) = λ x → dskP (p x)
 
-  -- cont 
+  -- Continuation translation ♭♭ 
   --- j♭♭ = [] 
   dskJ CPS.JVar = DSK.FHole
   --- ()♭♭ = [] 
@@ -53,10 +55,8 @@ interleaved mutual
   --- (K :: J)♭♭ = J♭♭[ K♭ ]
   dskJ (CPS.JCons (CPS.KFun p) j) = DSK.FLet (dskJ j) (λ x → dskP (p x))
 
-  -- mcont 
+  -- Meta-continuation translation ♯♯
   --- m♯♯ = [] 
   dskM CPS.MVar = DSK.MHole
   --- (<J, d, K, H> :: M)♯♯ = M♯♯[ J♭♭ [handleᵈ [] with K‡ H‡] ] 
   dskM (CPS.MCons j d k h m) = DSK.MHandle (dskM m) (dskJ j) (dskDepth d) (dskHret k) (dskH h) 
-
-  dskHret (CPS.KFun p) = λ x → dskP (p x)

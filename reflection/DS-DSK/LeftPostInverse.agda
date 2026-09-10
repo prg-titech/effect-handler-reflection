@@ -12,7 +12,7 @@ correctDepth : {d : DS.Depth} → embDepth (knDepth d) ≡ d
 correctDepth {DS.shallow} = refl
 correctDepth {DS.deep} = refl
 
--- V →v W implies V →m W
+-- V →v* W implies V →* W
 reduce-Val : {var : Set}
             → {v w : DS.value[ var ]}
             → DS.ReduceV v w
@@ -20,12 +20,15 @@ reduce-Val : {var : Set}
 reduce-Val r = DS.RVal r
 
 interleaved mutual
+  -- M →* (M▷)◁
   correctM  : {var : Set} 
             → (m : DS.term[ var ])
             → DS.Reduce m (embP (kn m))
+  -- V →v* (V▶)◀
   correctV  : {var : Set} 
             → (v : DS.value[ var ])
             → DS.ReduceV v (embV (knV v))
+  -- P →* (P▷)◁
   correctNV  : {var : Set} 
              → (p : DS.nonvalue[ var ])
              → DS.Reduce (DS.NonVal p) (embP (knNV p))

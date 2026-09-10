@@ -171,6 +171,7 @@ dsk-JMsubst (CPS.Add j v w m) j' m' = plug-JM j m j' m' (DSK.Add (dskV v) (dskV 
 dsk-JMsubst (CPS.App v w j m) j' m' = plug-JM j m j' m' (DSK.App (dskV v) (dskV w))
 dsk-JMsubst (CPS.Op m v j) j' m'    = plug-JM j m j' m' (DSK.Op (dskV v))
 
+-- substitution lemmas
 interleaved mutual
   -- P[V/x] = P' implies P♯[V♮/x] = P'♯
   dsk-subst  : {var : Set}

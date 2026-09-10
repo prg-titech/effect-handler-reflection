@@ -56,12 +56,11 @@ interleaved mutual
             → (h : CPS.handler[ var ])
             → CPS.HFun (λ v r → cpskP (dskH h v r) CPS.JVar CPS.MVar) 
             ≡ h
-  
+  -- λv. λj. λm. (cps (ds P)) ≡ λv. λj. λm. P
   correctHret : {var : Set}
-          → (k : CPS.frame[ var ])
-          → CPS.KFun
-              (λ x → cpskP (dskHret k x) CPS.JVar CPS.MVar)
-          ≡ k
+              → (k : CPS.frame[ var ])
+              → CPS.KFun (λ x → cpskP (dskHret k x) CPS.JVar CPS.MVar)
+              ≡ k
 
   correctHret (CPS.KFun q) = correctK q
   

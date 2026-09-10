@@ -10,6 +10,7 @@ open import DS-DSK
 open import DSK-DS
 open import Extensionality
 
+-- (F[P])◁ ≡ F◁◁[P◁]
 emb-plug : {var : Set}
          → (f : DSK.PCtx[ var ])
          → (p : DSK.comp[ var ])
@@ -20,12 +21,14 @@ emb-plug (DSK.FLet f q) p = emb-plug f (DSK.Let p q)
 
 -- Substitution lemmas
 interleaved mutual
+  -- P[V/x] = P' implies (P◁)[V◀/x] = P'◁
   emb-subst  : {var : Set}
             → {p  : var → DSK.comp[ var ]}
             → {p' : DSK.comp[ var ]}
             → {v  : DSK.value[ var ]}
             → (sub : DSK.Subst p v p')
             → DS.Subst (λ x → embP (p x)) (embV v) (embP p')
+  -- V[W/x] = V' implies (V◀)[W◀/x] = V'◀ 
   emb-substV : {var : Set}
             → {v  : var → DSK.value[ var ]}
             → {v' : DSK.value[ var ]}
@@ -54,10 +57,12 @@ emb-subst2 : {var : Set}
 emb-subst2 (DSK.sSubst2 sub1 sub2) = DS.sSubst2 (λ x → emb-subst (sub1 x)) (emb-subst sub2)
 
 interleaved mutual
+  -- P →* Q implies P◁ →* Q◁
   correctP  : {var : Set}
             → {p q : DSK.comp[ var ]}
             → DSK.Reduce p q
             → DS.Reduce (embP p) (embP q)
+  -- V →v* W implies V◀ →v* W◀ 
   correctV  : {var : Set}
             → {v w  : DSK.value[ var ]}
             → DSK.ReduceV v w 

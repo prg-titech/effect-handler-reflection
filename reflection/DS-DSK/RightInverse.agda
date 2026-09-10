@@ -14,9 +14,11 @@ correctDepth {DSK.shallow} = refl
 correctDepth {DSK.deep} = refl
 
 interleaved mutual
+  -- (P◁)▷ ≡ p
   correctP  : {var : Set}
             → (p : DSK.comp[ var ])
             → kn (embP p) ≡ p 
+  -- (V◀)▶ ≡ V 
   correctV  : {var : Set}
             → (v : DSK.value[ var ])
             → knV (embV v) ≡ v
